@@ -339,6 +339,20 @@ En [`docs/evidencias/`](docs/evidencias) están:
 | `05-frontend-catalogos-admin.jpg` | Catálogo de salas (ADMIN) |
 | `06-postman-newman-resultado.txt` | Ejecución de la colección: **40 requests, 70 aserciones, 0 fallos** |
 
+## ⭐ Examen A: calificación de salas
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/api/reservas/{id}/calificacion` | MEMBER (solo si la reserva es suya) |
+| GET | `/api/salas/{id}/calificaciones` | Autenticado |
+| GET | `/api/salas/{id}/calificaciones/resumen` | Autenticado |
+
+- **EX-01:** solo se califica una reserva `COMPLETED`.
+- **EX-02:** cada reserva se califica una vez. Lo valida el servicio y lo impide la restricción única `uk_review_booking`.
+- La sala y el miembro se obtienen de la reserva; `Review` no los repite.
+
+Los 8 escenarios están en [`postman/Examen-A.postman_collection.json`](postman/Examen-A.postman_collection.json) y su ejecución en [`docs/evidencias/07-examen-a-newman.txt`](docs/evidencias/07-examen-a-newman.txt). El escenario 1 califica la reserva 8, así que para repetir la colección hay que reiniciar el backend.
+
 ## 📁 Estructura del repositorio
 
 ```

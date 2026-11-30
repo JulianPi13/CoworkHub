@@ -1,0 +1,122 @@
+newman
+
+CoWorkHub - Examen A (calificaciones)
+
+Root Login ana
+  POST http://localhost:8080/auth/login [200 OK, 723B, 983ms]
+  Pass  Status 200
+
+Root Login admin
+  POST http://localhost:8080/auth/login [200 OK, 709B, 135ms]
+  Pass  Status 200
+
+Root 01 Califica su reserva COMPLETED -> 201
+  POST http://localhost:8080/api/reservas/8/calificacion [201 Created, 543B, 326ms]
+  Pass  Status 201
+  Pass  campos exactos
+  Pass  reserva 8, puntaje 4
+  Pass  fecha sin fracciones
+
+Root 02 Califica otra vez -> 409 EX-02
+  POST http://localhost:8080/api/reservas/8/calificacion [409 Conflict, 531B, 40ms]
+  Pass  Status 409
+  Pass  codigo EX-02
+
+Root 03 Reserva CONFIRMED -> 409 EX-01
+  POST http://localhost:8080/api/reservas/2/calificacion [409 Conflict, 575B, 29ms]
+  Pass  Status 409
+  Pass  codigo EX-01
+
+Root 04a Puntaje 6 -> 400
+  POST http://localhost:8080/api/reservas/8/calificacion [400 Bad Request, 521B, 61ms]
+  Pass  Status 400
+  Pass  codigo VALIDACION
+
+Root 04b Comentario en blanco -> 400
+  POST http://localhost:8080/api/reservas/8/calificacion [400 Bad Request, 514B, 14ms]
+  Pass  Status 400
+  Pass  codigo VALIDACION
+
+Root 04c Puntaje decimal -> 400
+  POST http://localhost:8080/api/reservas/8/calificacion [400 Bad Request, 580B, 21ms]
+  Pass  Status 400
+  Pass  codigo VALIDACION
+
+Root 04d Sin puntaje -> 400
+  POST http://localhost:8080/api/reservas/8/calificacion [400 Bad Request, 507B, 11ms]
+  Pass  Status 400
+  Pass  codigo VALIDACION
+
+Root 04e Comentario de 501 caracteres -> 400
+  POST http://localhost:8080/api/reservas/8/calificacion [400 Bad Request, 529B, 11ms]
+  Pass  Status 400
+  Pass  codigo VALIDACION
+
+Root 05a Reserva de otro miembro -> 403
+  POST http://localhost:8080/api/reservas/9/calificacion [403 Forbidden, 557B, 20ms]
+  Pass  Status 403
+  Pass  codigo ACCESO_DENEGADO
+
+Root 05b ADMIN no puede calificar -> 403
+  POST http://localhost:8080/api/reservas/8/calificacion [403 Forbidden, 557B, 10ms]
+  Pass  Status 403
+  Pass  codigo ACCESO_DENEGADO
+
+Root 06 POST sin token -> 401
+  POST http://localhost:8080/api/reservas/8/calificacion [401 Unauthorized, 594B, 10ms]
+  Pass  Status 401
+  Pass  codigo NO_AUTENTICADO
+
+Root 07a Resumen de la sala 2 -> 200
+  GET http://localhost:8080/api/salas/2/calificaciones/resumen [200 OK, 452B, 75ms]
+  Pass  Status 200
+  Pass  total 3, promedio 4.3
+
+Root 07b Resumen sin calificaciones -> ceros
+  GET http://localhost:8080/api/salas/5/calificaciones/resumen [200 OK, 450B, 17ms]
+  Pass  Status 200
+  Pass  ceros
+
+Root 07c Lista de la sala 2 -> 200
+  GET http://localhost:8080/api/salas/2/calificaciones [200 OK, 754B, 59ms]
+  Pass  Status 200
+  Pass  3 sin datos del miembro
+
+Root 08a Lista de sala inexistente -> 404
+  GET http://localhost:8080/api/salas/999/calificaciones [404 Not Found, 537B, 13ms]
+  Pass  Status 404
+  Pass  codigo NO_ENCONTRADO
+
+Root 08b Resumen de sala inexistente -> 404
+  GET http://localhost:8080/api/salas/999/calificaciones/resumen [404 Not Found, 537B, 12ms]
+  Pass  Status 404
+  Pass  codigo NO_ENCONTRADO
+
+Root Extra Reserva inexistente -> 404
+  POST http://localhost:8080/api/reservas/99999/calificacion [404 Not Found, 542B, 17ms]
+  Pass  Status 404
+  Pass  codigo NO_ENCONTRADO
+
+Root Extra Lista sin token -> 401
+  GET http://localhost:8080/api/salas/2/calificaciones [401 Unauthorized, 594B, 5ms]
+  Pass  Status 401
+
+-------------------------------------------------------------------
+|                         |          executed |            failed |
+--------------------------+-------------------+--------------------
+|              iterations |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|                requests |                20 |                 0 |
+--------------------------+-------------------+--------------------
+|            test-scripts |                20 |                 0 |
+--------------------------+-------------------+--------------------
+|      prerequest-scripts |                 0 |                 0 |
+--------------------------+-------------------+--------------------
+|              assertions |                39 |                 0 |
+-------------------------------------------------------------------
+| total run duration: 3.5s                                        |
+-------------------------------------------------------------------
+| total data received: 2.9kB (approx)                             |
+-------------------------------------------------------------------
+| average response time: 93ms [min: 5ms, max: 983ms, s.d.: 216ms] |
+-------------------------------------------------------------------
