@@ -135,4 +135,11 @@ public class OpenApiConfig {
                 .pathsToMatch("/api/disponibilidad/**", "/api/reservas/**")
                 .addOpenApiCustomizer(standardErrorResponses()).build();
     }
+
+    @Bean
+    public GroupedOpenApi reviewGroup() {
+        return GroupedOpenApi.builder().group("5-calificaciones").displayName("Calificaciones")
+                .pathsToMatch("/api/reservas/*/calificacion", "/api/salas/*/calificaciones/**")
+                .addOpenApiCustomizer(standardErrorResponses()).build();
+    }
 }
