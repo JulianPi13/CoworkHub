@@ -4,6 +4,7 @@ import com.campus.coworkhub.business.dto.booking.ItemReservaResponse;
 import com.campus.coworkhub.business.dto.booking.ReservaResponse;
 import com.campus.coworkhub.business.dto.catalog.*;
 import com.campus.coworkhub.business.dto.member.MiembroResponse;
+import com.campus.coworkhub.business.dto.review.CalificacionResponse;
 import com.campus.coworkhub.persistence.entity.*;
 
 import java.util.Comparator;
@@ -46,6 +47,11 @@ public final class DtoMapper {
         String username = Optional.ofNullable(m.getUserAccount()).map(UserAccount::getUsername).orElse(null);
         return new MiembroResponse(m.getId(), m.getDocumentNumber(), m.getFullName(), m.getEmail(),
                 m.getStatus(), m.getPlan().getId(), m.getPlan().getName(), username);
+    }
+
+    public static CalificacionResponse toResponse(Review r) {
+        return new CalificacionResponse(r.getId(), r.getBooking().getId(), r.getScore(),
+                r.getComment(), r.getCreatedAt());
     }
 
     public static ReservaResponse toResponse(Booking b) {

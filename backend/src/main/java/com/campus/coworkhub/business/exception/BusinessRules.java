@@ -14,6 +14,8 @@ public final class BusinessRules {
     public static final String RN_10 = "RN-10";
     public static final String RN_11 = "RN-11";
     public static final String RN_12 = "RN-12";
+    public static final String EX_01 = "EX-01";
+    public static final String EX_02 = "EX-02";
 
     public static final String VALIDATION = "VALIDACION";
     public static final String NOT_FOUND = "NO_ENCONTRADO";
