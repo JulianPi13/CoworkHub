@@ -224,13 +224,14 @@
     if (isStaff() && b.estado === 'PENDING') a.push(`<button class="btn sm ok" data-act="confirmar" data-id="${b.id}">Confirmar</button>`);
     if (isStaff() && b.estado === 'CONFIRMED') a.push(`<button class="btn sm ok" data-act="completar" data-id="${b.id}">Completar</button>`);
     if (['PENDING', 'CONFIRMED'].includes(b.estado)) a.push(`<button class="btn sm danger" data-act="cancelar" data-id="${b.id}">Cancelar</button>`);
+    if (canReview(b)) a.push(`<button class="btn sm primary" data-act="resena" data-id="${b.id}">Reseña</button>`);
     return a.join('');
   }
 
   function bindBookingActions(root) {
     $$('[data-act]', root).forEach((btn) => btn.addEventListener('click', async () => {
       const { act, id } = btn.dataset;
-      if (act === 'ver') return openBooking(id);
+      if (act === 'ver' || act === 'resena') return openBooking(id);
       if (act === 'cancelar' && !confirmAction(`¿Cancelar la reserva #${id}? Se aplicará la política de cancelación (RN-08).`)) return;
       try {
         const r = await Api.post(`/api/reservas/${id}/${act}`);
@@ -245,6 +246,7 @@
     try {
       const b = await Api.get(`/api/reservas/${id}`);
       const editable = b.estado === 'PENDING';
+      const resena = b.estado === 'COMPLETED' ? await findReview(b) : null;
       const body = modal(`Reserva #${b.id}`, `
         <dl class="kv">
           <dt>Sala</dt><dd>${esc(b.salaNombre)}</dd><dt>Miembro</dt><dd>${esc(b.miembroNombre)}</dd>
@@ -263,7 +265,8 @@
           <label>Servicio <select name="servicioId">${options(state.servicios, (s) => `${s.nombre} (${money(s.precioUnitario)})`)}</select></label>
           <label>Cantidad <input type="number" name="cantidad" min="1" value="1"></label>
           <button class="btn primary">Agregar</button></form>` : '<p class="muted">Los servicios solo se pueden cambiar en estado PENDING (RN-10).</p>'}
-        <div class="actions" style="margin-top:14px">${bookingActions(b).replace(/<button class="btn sm" data-act="ver"[^>]*>Ver<\/button>/, '')}</div>`);
+        ${b.estado === 'COMPLETED' ? reviewHtml(b, resena) : ''}
+        <div class="actions" style="margin-top:14px">${bookingActions(b).replace(/<button[^>]*data-act="(ver|resena)"[^>]*>[^<]*<\/button>/g, '')}</div>`);
 
       $$('[data-remove]', body).forEach((btn) => btn.addEventListener('click', async () => {
         try { await Api.del(`/api/reservas/${id}/servicios/${btn.dataset.remove}`); openBooking(id); loadBookings(); } catch (e) { fail(e); }
@@ -276,8 +279,45 @@
           openBooking(id); loadBookings();
         } catch (e) { fail(e); }
       });
+      $('#review-form', body)?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const d = formData(ev.target);
+        const btn = $('button', ev.target);
+        btn.disabled = true;
+        try {
+          await Api.post(`/api/reservas/${id}/calificacion`, { puntaje: Number(d.puntaje), comentario: d.comentario });
+          toast('Reseña enviada. ¡Gracias!');
+          openBooking(id);
+        } catch (e) { btn.disabled = false; fail(e); }
+      });
       bindBookingActions(body);
     } catch (e) { fail(e); }
+  }
+
+  // ---------------------------------------------------------------- reseñas
+  // Solo el MEMBER dueño reseña, y solo cuando la reserva está COMPLETED (EX-01).
+  const canReview = (b) => b.estado === 'COMPLETED' && state.user?.rol === 'MEMBER' && b.miembroId === state.user.miembroId;
+  const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+  // La reseña de una reserva está en la lista de su sala.
+  async function findReview(b) {
+    const list = await Api.get(`/api/salas/${b.salaId}/calificaciones`);
+    return list.find((r) => r.reservaId === b.id) || null;
+  }
+
+  function reviewHtml(b, r) {
+    if (r) {
+      return `<h3 class="review-title">Reseña</h3><div class="review"><span class="stars" aria-label="${r.puntaje} de 5">${stars(r.puntaje)}</span>
+        <p>${esc(r.comentario)}</p><small class="muted">${dt(r.fecha)}</small></div>`;
+    }
+    if (!canReview(b)) return '<h3 class="review-title">Reseña</h3><p class="muted">Esta reserva aún no tiene reseña.</p>';
+    return `<h3 class="review-title">Deja tu reseña</h3>
+      <form id="review-form" class="review-form">
+        <label>Puntaje <select name="puntaje" required><option value="">Elige de 1 a 5</option>
+          ${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${stars(n)} (${n})</option>`).join('')}</select></label>
+        <label>Comentario <textarea name="comentario" required maxlength="500" rows="3" placeholder="¿Cómo estuvo la sala?"></textarea></label>
+        <button class="btn primary">Enviar reseña</button>
+      </form>`;
   }
 
   // ---------------------------------------------------------------- miembros
