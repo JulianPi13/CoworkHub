@@ -108,7 +108,8 @@ mysql -u coworkhub -p coworkhub < backend/src/main/resources/migration.sql
 | Planes | 4 |
 | Miembros | 6, uno suspendido |
 | Usuarios | 4: 1 ADMIN, 1 RECEPTIONIST y 2 MEMBER vinculados a su miembro |
-| Reservas | 15 en distintos estados, 5 detalles de servicios |
+| Reservas | 17 en distintos estados, 5 detalles de servicios |
+| Calificaciones | 4 |
 
 ## ⚙️ Configuración con variables de entorno
 

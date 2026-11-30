@@ -59,7 +59,7 @@ INSERT INTO additional_services (id, name, unit_price) VALUES (1, 'Café ilimita
 INSERT INTO additional_services (id, name, unit_price) VALUES (2, 'Refrigerio', 15000.00);
 INSERT INTO additional_services (id, name, unit_price) VALUES (3, 'Paquete de impresiones', 5000.00);
 
--- Reservas (15) en distintos estados. Futuras: CURDATE() + INTERVAL n DAY; pasadas: CURDATE() - INTERVAL n DAY.
+-- Reservas (17) en distintos estados. Futuras: CURDATE() + INTERVAL n DAY; pasadas: CURDATE() - INTERVAL n DAY.
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (1, TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '09:00:00'), TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '11:00:00'), 4, 'PENDING', 0.00, 32000.00, 32000.00, NULL, false, 1, 1);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (2, TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '14:00:00'), TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '16:00:00'), 2, 'CONFIRMED', 0.00, 0.00, 0.00, NULL, false, 2, 1);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (3, TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '14:00:00'), TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '17:00:00'), 6, 'CONFIRMED', 0.00, 90000.00, 90000.00, NULL, false, 1, 2);
@@ -75,6 +75,8 @@ INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, se
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (13, TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '10:00:00'), TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '11:00:00'), 2, 'CANCELLED', 0.00, 0.00, 0.00, 0.00, true, 2, 3);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (14, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '16:00:00'), TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '18:00:00'), 4, 'CANCELLED', 0.00, 0.00, 0.00, 0.00, false, 1, 5);
 INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (15, TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '08:00:00'), TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '09:00:00'), 2, 'CONFIRMED', 0.00, 0.00, 0.00, NULL, false, 6, 3);
+INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (16, TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '10:00:00'), TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '12:00:00'), 2, 'COMPLETED', 0.00, 0.00, 0.00, NULL, false, 2, 3);
+INSERT INTO bookings (id, start_time, end_time, attendees, status, room_cost, services_cost, total_cost, cancellation_fee, hours_refunded, room_id, member_id) VALUES (17, TIMESTAMP(CURDATE() - INTERVAL 9 DAY, '14:00:00'), TIMESTAMP(CURDATE() - INTERVAL 9 DAY, '15:00:00'), 2, 'COMPLETED', 0.00, 0.00, 0.00, NULL, false, 2, 5);
 
 -- Servicios de algunas reservas (applied_unit_price = precio vigente al agregarlo)
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (1, 4, 8000.00, 1, 1);
@@ -82,3 +84,9 @@ INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (3, 8, 8000.00, 6, 1);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (4, 2, 5000.00, 6, 3);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (5, 1, 8000.00, 10, 1);
+
+-- Calificaciones de reservas COMPLETED. La sala 2 tiene 5, 4 y 4: promedio 4.3. La reserva 8 (ana) queda sin calificar.
+INSERT INTO reviews (id, score, comment, created_at, booking_id) VALUES (1, 5, 'Oficina muy cómoda y silenciosa', TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '15:30:00'), 9);
+INSERT INTO reviews (id, score, comment, created_at, booking_id) VALUES (2, 4, 'Buena sala, el televisor tarda en encender', TIMESTAMP(CURDATE() - INTERVAL 8 DAY, '12:30:00'), 16);
+INSERT INTO reviews (id, score, comment, created_at, booking_id) VALUES (3, 4, 'Buena iluminación', TIMESTAMP(CURDATE() - INTERVAL 9 DAY, '15:30:00'), 17);
+INSERT INTO reviews (id, score, comment, created_at, booking_id) VALUES (4, 3, 'El puesto cumple, pero es algo ruidoso', TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '16:30:00'), 10);
